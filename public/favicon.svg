@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="goldGradFav" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4AF37"/>
+      <stop offset="50%" stop-color="#F3E5AB"/>
+      <stop offset="100%" stop-color="#AA820A"/>
+    </linearGradient>
+
+    <linearGradient id="slateGradFav" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Rounded Square Background -->
+  <rect width="128" height="128" rx="28" fill="url(#slateGradFav)"/>
+  <rect x="3" y="3" width="122" height="122" rx="25" fill="none" stroke="url(#goldGradFav)" stroke-width="3" opacity="0.9"/>
+  
+  <!-- Dashed Stitching Line -->
+  <rect x="8" y="8" width="112" height="112" rx="20" fill="none" stroke="#D4AF37" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"/>
+
+  <!-- Shears / Scissors Icon Motif -->
+  <!-- Left Handle & Blade -->
+  <path d="M46 82 C41 82 36 77 36 70 C36 63 42 58 50 60 L64 50 L59 36 C57 34 58 30 61 28 C64 27 67 28 69 31 L75 46 L64 56 Z" fill="url(#goldGradFav)" />
+  <!-- Right Handle & Blade -->
+  <path d="M82 82 C87 82 92 77 92 70 C92 63 86 58 78 60 L64 50 L69 36 C71 34 70 30 67 28 C64 27 61 28 59 31 L53 46 L64 56 Z" fill="url(#goldGradFav)" />
+  
+  <!-- Screw Center Pivot -->
+  <circle cx="64" cy="53" r="4.5" fill="#0F172A" stroke="url(#goldGradFav)" stroke-width="2"/>
+
+  <!-- Monogram Text -->
+  <text x="64" y="99" font-family="'Playfair Display', Georgia, serif" font-size="20" font-weight="900" fill="url(#goldGradFav)" text-anchor="middle" letter-spacing="1.5">NSD</text>
+</svg>

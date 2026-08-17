@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 120" width="500" height="120" fill="none">
+  <defs>
+    <!-- Gold Linear Gradient -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4AF37"/>
+      <stop offset="50%" stop-color="#F3E5AB"/>
+      <stop offset="100%" stop-color="#AA820A"/>
+    </linearGradient>
+
+    <!-- Deep Slate Gradient -->
+    <linearGradient id="slateGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <!-- Subtle Gold Drop Shadow -->
+    <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#D4AF37" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Logo Mark Container (Icon) -->
+  <g transform="translate(10, 10)">
+    <!-- Outer Shield / Circle with Gold Gradient Rim -->
+    <circle cx="50" cy="50" r="48" fill="url(#slateGrad)" stroke="url(#goldGrad)" stroke-width="3" filter="url(#goldGlow)" />
+    
+    <!-- Inner Dotted Needle Circle -->
+    <circle cx="50" cy="50" r="42" stroke="#D4AF37" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+
+    <!-- Stylized Tailor Shears (Scissors) & Measuring Tape Motif -->
+    <!-- Left Blade & Handle -->
+    <path d="M36 68 C32 68 28 64 28 58 C28 53 33 49 39 51 L50 42 L46 32 C45 30 46 27 48 26 C50 25 53 26 54 28 L59 40 L50 48 Z" fill="url(#goldGrad)" />
+    <!-- Right Blade & Handle -->
+    <path d="M64 68 C68 68 72 64 72 58 C72 53 67 49 61 51 L50 42 L54 32 C55 30 54 27 52 26 C50 25 47 26 46 28 L41 40 L50 48 Z" fill="url(#goldGrad)" />
+    
+    <!-- Shears Pivot Screw -->
+    <circle cx="50" cy="45" r="3.5" fill="#0F172A" stroke="url(#goldGrad)" stroke-width="1.5"/>
+
+    <!-- Monogram Monocle / Crest Letter 'S' Accent -->
+    <text x="50" y="76" font-family="'Playfair Display', Georgia, serif" font-size="16" font-weight="900" fill="url(#goldGrad)" text-anchor="middle" letter-spacing="1">NSD</text>
+  </g>
+
+  <!-- Brand Typography (Light Theme High-Contrast Slate & Gold) -->
+  <g transform="translate(125, 20)">
+    <!-- Main Brand Name -->
+    <text x="0" y="42" font-family="'Playfair Display', Georgia, serif" font-size="32" font-weight="800" fill="#0F172A" letter-spacing="2">
+      NEW SAG DOOR
+    </text>
+    
+    <!-- Gold Accent Underline Divider -->
+    <line x1="0" y1="52" x2="340" y2="52" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Subtitle / Tagline -->
+    <text x="2" y="74" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="700" fill="#B8860B" letter-spacing="4">
+      BESPOKE TAILORS &amp; DOORSTEP FITTING
+    </text>
+  </g>
+</svg>
