@@ -1,7 +1,14 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import nodemailer from 'nodemailer';
 import fs from 'fs';
 import path from 'path';
+import { site } from '@/lib/site';
+
+// Escape user input before placing it in email HTML.
+const escapeHtml = (str: string) =>
+  str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+const clean = (value: unknown, max: number) => String(value ?? '').trim().slice(0, max);
 
 function appendLeadToCsv(lead: {
   name: string;
@@ -122,19 +129,25 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    name = body.name || '';
-    email = body.email || '';
-    phone = body.phone || '';
-    service = body.service || '';
-    preferred_date = body.preferred_date || '';
-    preferred_time = body.preferred_time || '';
-    address = body.address || '';
-    message = body.message || '';
+
+    // Bots fill the hidden honeypot field: pretend success, store nothing.
+    if (body.website_honeypot) {
+      return NextResponse.json({ success: true, message: 'Thank you! Your request has been received.' });
+    }
+
+    name = clean(body.name, 100);
+    email = clean(body.email, 150);
+    phone = clean(body.phone, 20);
+    service = clean(body.service, 100);
+    preferred_date = clean(body.preferred_date, 20);
+    preferred_time = clean(body.preferred_time, 60);
+    address = clean(body.address, 500);
+    message = clean(body.message, 2000);
 
     // Input Validation
-    if (!name || !email || !phone || !service) {
+    if (!name || !email || !phone || !service || !/^\S+@\S+\.\S+$/.test(email)) {
       return NextResponse.json(
-        { success: false, message: 'Name, email, phone, and service selection are required.' },
+        { success: false, message: 'Please provide your name, a valid email, phone number and the service you need.' },
         { status: 400 }
       );
     }
@@ -142,7 +155,8 @@ export async function POST(request: Request) {
     // Save lead to local Excel-compatible CSV sheet & Google Sheet Webhook
     const leadData = { name, email, phone, service, preferred_date, preferred_time, address, message };
     appendLeadToCsv(leadData);
-    sendLeadToGoogleSheet(leadData).catch((err) => console.error('Google sheet background error:', err));
+    // after(): runs once the response is sent, without being cut off on serverless hosts.
+    after(() => sendLeadToGoogleSheet(leadData).catch((err) => console.error('Google sheet background error:', err)));
 
     const smtpHost = process.env.SMTP_HOST;
     const smtpUser = process.env.SMTP_USER;
@@ -184,7 +198,17 @@ export async function POST(request: Request) {
       },
     });
 
-    const cleanCustomerEmail = email.trim().toLowerCase();
+    const cleanCustomerEmail = email.toLowerCase();
+    const h = {
+      name: escapeHtml(name),
+      email: escapeHtml(email),
+      phone: escapeHtml(phone),
+      service: escapeHtml(service),
+      preferred_date: escapeHtml(preferred_date),
+      preferred_time: escapeHtml(preferred_time),
+      address: escapeHtml(address),
+      message: escapeHtml(message),
+    };
 
     // 1. Admin Notification Email (Sent to shop admins)
     const adminMailOptions = {
@@ -192,27 +216,27 @@ export async function POST(request: Request) {
       sender: 'noreply@newsagdoortailors.com',
       to: adminRecipients,
       replyTo: cleanCustomerEmail,
-      subject: `👔 New Tailoring Request: ${name} - ${service}`,
+      subject: `New Tailoring Request: ${name} - ${service}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
           <div style="background-color: #0f172a; padding: 20px; text-align: center;">
             <h1 style="color: #d4af37; margin: 0; font-size: 24px;">New Sag Door Step Tailor</h1>
-            <p style="color: #94a3b8; margin: 5px 0 0; font-size: 14px;">Bespoke Doorstep Tailoring Booking</p>
+            <p style="color: #94a3b8; margin: 5px 0 0; font-size: 14px;">New Booking Request</p>
           </div>
           <div style="padding: 30px; color: #1e293b;">
             <h2 style="color: #0f172a; margin-top: 0; font-size: 18px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">Booking Details</h2>
             <table style="width: 100%; border-collapse: collapse;">
-              <tr><td style="padding: 8px 0; color: #64748b; width: 140px;">Client Name:</td><td style="padding: 8px 0; font-weight: bold;">${name}</td></tr>
-              <tr><td style="padding: 8px 0; color: #64748b;">Email Address:</td><td style="padding: 8px 0;">${email}</td></tr>
-              <tr><td style="padding: 8px 0; color: #64748b;">Phone Number:</td><td style="padding: 8px 0; font-weight: bold;">${phone}</td></tr>
-              <tr><td style="padding: 8px 0; color: #64748b;">Requested Service:</td><td style="padding: 8px 0; color: #d4af37; font-weight: bold;">${service}</td></tr>
-              <tr><td style="padding: 8px 0; color: #64748b;">Preferred Date:</td><td style="padding: 8px 0;">${preferred_date || 'Flexible / ASAP'}</td></tr>
-              <tr><td style="padding: 8px 0; color: #64748b;">Preferred Time Slot:</td><td style="padding: 8px 0; color: #d4af37; font-weight: bold;">${preferred_time || 'Anytime / Flexible'}</td></tr>
-              <tr><td style="padding: 8px 0; color: #64748b;">Doorstep Address:</td><td style="padding: 8px 0;">${address || 'To be confirmed via call'}</td></tr>
+              <tr><td style="padding: 8px 0; color: #64748b; width: 140px;">Client Name:</td><td style="padding: 8px 0; font-weight: bold;">${h.name}</td></tr>
+              <tr><td style="padding: 8px 0; color: #64748b;">Email Address:</td><td style="padding: 8px 0;">${h.email}</td></tr>
+              <tr><td style="padding: 8px 0; color: #64748b;">Phone Number:</td><td style="padding: 8px 0; font-weight: bold;">${h.phone}</td></tr>
+              <tr><td style="padding: 8px 0; color: #64748b;">Requested Service:</td><td style="padding: 8px 0; color: #d4af37; font-weight: bold;">${h.service}</td></tr>
+              <tr><td style="padding: 8px 0; color: #64748b;">Preferred Date:</td><td style="padding: 8px 0;">${h.preferred_date || 'Flexible / ASAP'}</td></tr>
+              <tr><td style="padding: 8px 0; color: #64748b;">Preferred Time Slot:</td><td style="padding: 8px 0; color: #d4af37; font-weight: bold;">${h.preferred_time || 'Anytime / Flexible'}</td></tr>
+              <tr><td style="padding: 8px 0; color: #64748b;">Doorstep Address:</td><td style="padding: 8px 0;">${h.address || 'To be confirmed via call'}</td></tr>
             </table>
-            ${message ? `
+            ${h.message ? `
               <h3 style="color: #0f172a; margin-top: 20px; font-size: 15px;">Style Notes:</h3>
-              <p style="background-color: #f8fafc; padding: 12px; border-left: 3px solid #d4af37; margin: 0; font-style: italic; color: #334155;">${message}</p>
+              <p style="background-color: #f8fafc; padding: 12px; border-left: 3px solid #d4af37; margin: 0; font-style: italic; color: #334155;">${h.message}</p>
             ` : ''}
           </div>
         </div>
@@ -225,39 +249,39 @@ export async function POST(request: Request) {
       sender: 'noreply@newsagdoortailors.com',
       replyTo: 'noreply@newsagdoortailors.com',
       to: cleanCustomerEmail,
-      subject: `✨ Thank You for Booking with New Sag Door Step Tailor, ${name}!`,
+      subject: `Thank you for booking with ${site.name}, ${name}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
           <div style="background-color: #0f172a; padding: 25px; text-align: center;">
             <h1 style="color: #d4af37; margin: 0; font-size: 22px; font-family: Georgia, serif;">NEW SAG DOOR STEP TAILOR</h1>
-            <p style="color: #94a3b8; margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Bespoke Tailoring & Doorstep Fitting Services • Bengaluru</p>
+            <p style="color: #94a3b8; margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Tailoring & Home Visit Services • Bengaluru</p>
           </div>
           
           <div style="padding: 30px; color: #1e293b; line-height: 1.6;">
-            <h2 style="color: #0f172a; margin-top: 0; font-size: 20px; font-family: Georgia, serif;">Thank You, ${name}!</h2>
+            <h2 style="color: #0f172a; margin-top: 0; font-size: 20px; font-family: Georgia, serif;">Thank You, ${h.name}!</h2>
             <p style="color: #475569; font-size: 15px;">
-              We have received your doorstep tailoring booking request for <strong>${service}</strong>. Our master tailor will review your request and call you at <strong style="color: #0f172a;">${phone}</strong> shortly to confirm your appointment time and fitting preferences.
+              We have received your doorstep tailoring booking request for <strong>${h.service}</strong>. Our master tailor will review your request and call you at <strong style="color: #0f172a;">${h.phone}</strong> shortly to confirm your appointment time and fitting preferences.
             </p>
 
             <div style="background-color: #faf9f6; border: 1px solid #e2e8f0; border-radius: 6px; padding: 20px; margin: 20px 0;">
               <h3 style="color: #b8860b; margin-top: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Your Booking Summary</h3>
               <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
-                <tr><td style="padding: 6px 0; color: #64748b; width: 140px;">Service Requested:</td><td style="padding: 6px 0; font-weight: bold; color: #0f172a;">${service}</td></tr>
-                <tr><td style="padding: 6px 0; color: #64748b;">Preferred Date:</td><td style="padding: 6px 0; color: #0f172a;">${preferred_date || 'Flexible / ASAP'}</td></tr>
-                <tr><td style="padding: 6px 0; color: #64748b;">Preferred Time Slot:</td><td style="padding: 6px 0; color: #0f172a;">${preferred_time || 'Anytime / Flexible'}</td></tr>
-                <tr><td style="padding: 6px 0; color: #64748b;">Contact Phone:</td><td style="padding: 6px 0; color: #0f172a;">${phone}</td></tr>
-                <tr><td style="padding: 6px 0; color: #64748b;">Location / Address:</td><td style="padding: 6px 0; color: #0f172a;">${address || 'Bengaluru Doorstep'}</td></tr>
+                <tr><td style="padding: 6px 0; color: #64748b; width: 140px;">Service Requested:</td><td style="padding: 6px 0; font-weight: bold; color: #0f172a;">${h.service}</td></tr>
+                <tr><td style="padding: 6px 0; color: #64748b;">Preferred Date:</td><td style="padding: 6px 0; color: #0f172a;">${h.preferred_date || 'Flexible / ASAP'}</td></tr>
+                <tr><td style="padding: 6px 0; color: #64748b;">Preferred Time Slot:</td><td style="padding: 6px 0; color: #0f172a;">${h.preferred_time || 'Anytime / Flexible'}</td></tr>
+                <tr><td style="padding: 6px 0; color: #64748b;">Contact Phone:</td><td style="padding: 6px 0; color: #0f172a;">${h.phone}</td></tr>
+                <tr><td style="padding: 6px 0; color: #64748b;">Location / Address:</td><td style="padding: 6px 0; color: #0f172a;">${h.address || 'Bengaluru Doorstep'}</td></tr>
               </table>
             </div>
 
             <p style="color: #475569; font-size: 14px;">
-              If you have any urgent requests, custom fabric questions, or wish to reschedule, feel free to call our studio directly at <a href="tel:+919480301670" style="color: #b8860b; font-weight: bold; text-decoration: none;">+91 94803 01670</a>.
+              If you have any urgent requests, custom fabric questions, or wish to reschedule, feel free to call our studio directly at <a href="tel:${site.phone.tel}" style="color: #b8860b; font-weight: bold; text-decoration: none;">${site.phone.display}</a>.
             </p>
 
             <div style="border-top: 1px solid #f1f5f9; margin-top: 25px; padding-top: 20px; font-size: 12px; color: #94a3b8; text-align: center;">
               <p style="margin: 0; font-weight: bold; color: #64748b;">NEW SAG DOOR STEP TAILOR</p>
-              <p style="margin: 4px 0 0;">42, 1st Cross Rd, 7th Sector, HSR Layout, Bengaluru, Karnataka 560068</p>
-              <p style="margin: 4px 0 0;">Phone: +91 94803 01670 • Email: newsagtailor@gmail.com</p>
+              <p style="margin: 4px 0 0;">${site.fullAddress}</p>
+              <p style="margin: 4px 0 0;">Phone: ${site.phone.display} / ${site.phoneAlt.display} • Email: ${site.email}</p>
             </div>
           </div>
         </div>
@@ -274,7 +298,8 @@ export async function POST(request: Request) {
       success: true,
       message: 'Your doorstep tailoring appointment request has been dispatched via SMTP, and a confirmation thank you email has been sent to your inbox!',
     });
-  } catch (error: any) {
+  } catch (err) {
+    const error = err as { message?: string; code?: string; responseCode?: number; response?: string };
     console.error('❌ Error sending SMTP email:', error?.message || error);
 
     const isAuthError =

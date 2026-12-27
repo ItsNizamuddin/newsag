@@ -1,86 +1,106 @@
-import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import Logo from './Logo';
+import Icon from './Icon';
+import { site, whatsappLink } from '@/lib/site';
+import { services, serviceHref } from '@/lib/services';
 
 export default function Footer() {
   return (
-    <footer className="bg-[#F1F5F9] border-t border-[#B8860B]/20 pt-16 pb-8 text-slate-600">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-
-          {/* Brand Intro */}
-          <div className="space-y-4">
-            <Link href="/" className="inline-block">
-              <Image
-                src="/logo.svg"
-                alt="New Sag Door Step Tailor Logo"
-                width={240}
-                height={58}
-                className="h-12 w-auto object-contain"
-              />
+    <footer className="bg-weave relative pb-24 text-ivory/70 lg:pb-0">
+      <div aria-hidden="true" className="tape opacity-90" />
+      <div className="mx-auto max-w-7xl px-5 pt-16 pb-10 sm:px-8">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-4">
+            <Link href="/" className="inline-block" aria-label="New Sag Door Step Tailor – home">
+            <Logo light />
             </Link>
-            <p className="text-sm text-slate-600 leading-relaxed pt-2">
-              New Sag Door Step Tailor brings luxury bespoke tailoring right to your doorstep across Bengaluru. Precision fitting, hand-canvassed suits, and world-class craftsmanship.
+            <p className="max-w-sm text-sm leading-relaxed">
+              A family-run gents tailor in HSR Layout with {site.yearsExperience}+ years of experience. Stitching, alterations
+              and uniforms — with doorstep measurement and delivery across Bengaluru.
             </p>
+            <div className="flex gap-3">
+              <a
+                href={whatsappLink()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat on WhatsApp"
+                className="grid size-11 place-items-center rounded-full bg-ivory/10 text-ivory transition hover:bg-[#1f9d55]"
+              >
+                <Icon name="whatsapp" />
+              </a>
+              <a
+                href={`tel:${site.phone.tel}`}
+                aria-label="Call us"
+                className="grid size-11 place-items-center rounded-full bg-ivory/10 text-ivory transition hover:bg-copper"
+              >
+                <Icon name="phone" />
+              </a>
+              <a
+                href={`mailto:${site.email}`}
+                aria-label="Email us"
+                className="grid size-11 place-items-center rounded-full bg-ivory/10 text-ivory transition hover:bg-copper"
+              >
+                <Icon name="mail" />
+              </a>
+            </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="font-serif text-slate-900 font-bold text-base mb-4 uppercase tracking-wider">Quick Links</h4>
-            <ul className="space-y-2.5 text-sm font-medium">
-              <li><Link href="/" className="hover:text-[#B8860B] transition-colors">Home</Link></li>
-              <li><Link href="/about" className="hover:text-[#B8860B] transition-colors">About Us</Link></li>
-              <li><Link href="/uniforms" className="hover:text-[#B8860B] font-semibold text-[#B8860B] transition-colors">Institutional Uniforms</Link></li>
-              <li><Link href="/#services" className="hover:text-[#B8860B] transition-colors">Bespoke Services</Link></li>
-              <li><Link href="/#doorstep" className="hover:text-[#B8860B] transition-colors">Doorstep Fitting</Link></li>
-              <li><Link href="/contact" className="hover:text-[#B8860B] transition-colors">Contact Us</Link></li>
+          <div className="lg:col-span-3">
+            <h2 className="mb-5 font-display text-lg font-semibold text-ivory">Services</h2>
+            <ul className="space-y-2.5 text-sm">
+              {services.map((s) => (
+                <li key={s.slug}>
+                  <Link href={serviceHref(s)} className="transition hover:text-copper-bright">
+                    {s.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Legal Pages */}
-          <div>
-            <h4 className="font-serif text-slate-900 font-bold text-base mb-4 uppercase tracking-wider">Legal Pages</h4>
-            <ul className="space-y-2.5 text-sm font-medium">
-              <li><Link href="/privacy" className="hover:text-[#B8860B] transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="hover:text-[#B8860B] transition-colors">Terms & Conditions</Link></li>
-              <li><Link href="/refund-policy" className="hover:text-[#B8860B] transition-colors">Refund & Fitting Policy</Link></li>
-              <li><a href="/sitemap.xml" target="_blank" className="hover:text-[#B8860B] transition-colors">XML Sitemap</a></li>
+          <div className="lg:col-span-2">
+            <h2 className="mb-5 font-display text-lg font-semibold text-ivory">Company</h2>
+            <ul className="space-y-2.5 text-sm">
+              <li><Link href="/about" className="hover:text-copper-bright">Our Story</Link></li>
+              <li><Link href="/services" className="hover:text-copper-bright">All Services</Link></li>
+              <li><Link href="/uniforms" className="hover:text-copper-bright">Institutional Uniforms</Link></li>
+              <li><Link href="/contact" className="hover:text-copper-bright">Contact &amp; Booking</Link></li>
+              <li><Link href="/privacy" className="hover:text-copper-bright">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="hover:text-copper-bright">Terms &amp; Conditions</Link></li>
+              <li><Link href="/refund-policy" className="hover:text-copper-bright">Fitting &amp; Refund Policy</Link></li>
             </ul>
           </div>
 
-          {/* Contact Details */}
-          <div>
-            <h4 className="font-serif text-slate-900 font-bold text-base mb-4 uppercase tracking-wider">Studio Contact</h4>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-3">
-                <span className="text-[#B8860B]">📍</span>
-                <span>42, 1st Cross Rd, near Newton public school, 7th Sector, HSR Layout, Bengaluru, Karnataka 560068</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="text-[#B8860B]">📞</span>
-                <a href="tel:+919480301670" className="hover:text-[#B8860B] font-semibold transition-colors">+91 94803 01670</a>
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="text-[#B8860B]">✉️</span>
-                <a href="mailto:newsagtailor@gmail.com" className="hover:text-[#B8860B] transition-colors">newsagtailor@gmail.com</a>
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="text-[#B8860B]">⏰</span>
-                <span>Mon - Sat: 9:00 AM - 8:00 PM</span>
-              </li>
-            </ul>
+          <div className="lg:col-span-3">
+            <h2 className="mb-5 font-display text-lg font-semibold text-ivory">Visit the workshop</h2>
+            <address className="space-y-4 text-sm not-italic">
+              <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className="flex gap-3 hover:text-copper-bright">
+                <Icon name="pin" className="mt-0.5 size-4 shrink-0 text-copper-bright" />
+                <span>{site.fullAddress}</span>
+              </a>
+              <p className="flex gap-3">
+                <Icon name="phone" className="mt-0.5 size-4 shrink-0 text-copper-bright" />
+                <span>
+                  <a href={`tel:${site.phone.tel}`} className="font-semibold text-ivory hover:text-copper-bright">{site.phone.display}</a>
+                  <br />
+                  <a href={`tel:${site.phoneAlt.tel}`} className="hover:text-copper-bright">{site.phoneAlt.display}</a>
+                </span>
+              </p>
+              <a href={`mailto:${site.email}`} className="flex gap-3 hover:text-copper-bright">
+                <Icon name="mail" className="mt-0.5 size-4 shrink-0 text-copper-bright" />
+                {site.email}
+              </a>
+              <p className="flex gap-3">
+                <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-copper-bright" />
+                {site.hours.label}
+              </p>
+            </address>
           </div>
-
         </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <p>&copy; {new Date().getFullYear()} New Sag Door Step Tailor. All Rights Reserved.</p>
-          <div className="flex gap-6">
-            <Link href="/privacy" className="hover:text-slate-800">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-slate-800">Terms of Service</Link>
-            <Link href="/refund-policy" className="hover:text-slate-800">Fitting Policy</Link>
-          </div>
+        <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-ivory/10 pt-6 text-xs text-ivory/50 sm:flex-row">
+          <p>&copy; {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+          <p>Gents tailor · HSR Layout · Bengaluru</p>
         </div>
       </div>
     </footer>

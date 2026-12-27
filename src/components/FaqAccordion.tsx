@@ -1,69 +1,23 @@
-'use client';
+import type { Faq } from '@/lib/site';
 
-import React, { useState } from 'react';
-
-interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-const faqs: FaqItem[] = [
-  {
-    question: 'How does the doorstep tailor service work?',
-    answer: 'You book an appointment online via our contact page. A master tailor arrives at your residence or office with fabric sample books, measures your body proportions, and records your style preferences. After stitching, we bring the suit back for a final fitting trial.',
-  },
-  {
-    question: 'How long does it take to tailor a custom suit?',
-    answer: 'Standard bespoke crafting takes between 10 to 14 business days. We also offer an express tailoring service for weddings and urgent events delivered in 5 to 7 days upon request.',
-  },
-  {
-    question: 'What if my suit needs additional fitting adjustments?',
-    answer: 'We provide a 100% Perfect Fit Guarantee. If any adjustments are required during your final doorstep trial, our tailor takes the garment for complimentary adjustments within 30 days of delivery.',
-  },
-  {
-    question: 'Can I choose my own fabric or bring my own material?',
-    answer: 'Yes! While we carry over 500+ curated Italian and British wool swatches, you are also welcome to provide your own fabric, and our master tailors will craft it into a bespoke masterpiece.',
-  },
-];
-
-interface FaqAccordionProps {
-  items?: FaqItem[];
-}
-
-export default function FaqAccordion({ items }: FaqAccordionProps = {}) {
-  const list = items || faqs;
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const toggle = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
-
+// Native <details>: works without JavaScript and keeps every answer in the HTML for search engines.
+export default function FaqAccordion({ items }: { items: Faq[] }) {
   return (
-    <div className="max-w-3xl mx-auto space-y-4">
-      {list.map((faq, idx) => {
-        const isOpen = openIndex === idx;
-        return (
-          <div
-            key={idx}
-            className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm transition-all hover:border-[#B8860B]/40 hover:shadow-md"
-          >
-            <button
-              onClick={() => toggle(idx)}
-              className="w-full px-6 py-5 flex items-center justify-between text-left font-serif font-bold text-slate-900 text-base sm:text-lg focus:outline-none"
+    <div className="divide-y divide-sand overflow-hidden rounded-3xl border border-sand bg-paper">
+      {items.map((faq, idx) => (
+        <details key={faq.question} className="group" open={idx === 0}>
+          <summary className="flex cursor-pointer items-start justify-between gap-6 px-6 py-5 text-left transition hover:bg-ivory sm:px-8 sm:py-6">
+            <h3 className="font-display text-lg font-semibold text-forest sm:text-xl">{faq.question}</h3>
+            <span
+              aria-hidden="true"
+              className="faq-icon mt-1 grid size-7 shrink-0 place-items-center rounded-full border border-copper/40 text-copper-deep transition-transform duration-300"
             >
-              <span>{faq.question}</span>
-              <span className={`text-[#B8860B] transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}>
-                ▼
-              </span>
-            </button>
-            {isOpen && (
-              <div className="px-6 pb-6 text-slate-600 text-sm leading-relaxed border-t border-slate-100 pt-4">
-                {faq.answer}
-              </div>
-            )}
-          </div>
-        );
-      })}
+              +
+            </span>
+          </summary>
+          <p className="px-6 pb-6 text-[0.95rem] leading-relaxed text-muted sm:px-8">{faq.answer}</p>
+        </details>
+      ))}
     </div>
   );
 }

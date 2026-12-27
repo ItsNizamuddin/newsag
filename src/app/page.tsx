@@ -1,399 +1,291 @@
-import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
+import Art from '@/components/Art';
 import FaqAccordion from '@/components/FaqAccordion';
+import Icon, { type IconName } from '@/components/Icon';
+import JsonLd from '@/components/JsonLd';
+import { CtaBand, Eyebrow, SectionHeading, btn } from '@/components/ui';
+import { generalFaqs, site, whatsappLink } from '@/lib/site';
+import { services, serviceHref } from '@/lib/services';
+import { faqSchema } from '@/lib/schema';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
+
+const steps: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'calendar', title: 'Book a visit', text: 'Call us, send a WhatsApp message or fill the form.' },
+  { icon: 'ruler', title: 'We measure at home', text: 'Our tailor comes to your home and takes your measurements.' },
+  { icon: 'scissors', title: 'We stitch it', text: 'Your clothes are stitched in our shop in HSR Layout.' },
+  { icon: 'home', title: 'We deliver it', text: 'We bring the clothes back, check the fit, and fix anything needed.' },
+];
+
+const reasons: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'ruler', title: 'Perfect fit', text: 'Clothes are stitched to your measurements, not a standard size.' },
+  { icon: 'shirt', title: 'Bring your own cloth', text: 'Give us your fabric. We tell you exactly how much to buy.' },
+  { icon: 'clock', title: 'Ready on time', text: 'We give you a clear date and keep it — even for weddings.' },
+  { icon: 'shield', title: 'Free fitting changes', text: 'Not happy with the fit? We fix it free within 30 days.' },
+  { icon: 'check', title: 'We save your size', text: 'Next time, just call or WhatsApp us to place an order.' },
+  { icon: 'home', title: 'Trusted local shop', text: `A family business in HSR Layout for ${site.yearsExperience}+ years.` },
+];
 
 export default function Home() {
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'How does the doorstep tailor service work?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'You book an appointment online via our contact page. A master tailor arrives at your residence or office with fabric sample books, measures your body proportions, and records your style preferences. After stitching, we bring the suit back for a final fitting trial.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How long does it take to tailor a custom suit?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Standard bespoke crafting takes between 10 to 14 business days. We also offer an express tailoring service for weddings and urgent events delivered in 5 to 7 days upon request.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'What if my suit needs additional fitting adjustments?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'We provide a 100% Perfect Fit Guarantee. If any adjustments are required during your final doorstep trial, our tailor takes the garment for complimentary adjustments within 30 days of delivery.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can I choose my own fabric or bring my own material?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes! While we carry over 500+ curated Italian and British wool swatches, you are also welcome to provide your own fabric, and our master tailors will craft it into a bespoke masterpiece.',
-        },
-      },
-    ],
-  };
-
-  const serviceSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    serviceType: 'Bespoke Suit Tailoring & Doorstep Measurement',
-    provider: {
-      '@type': 'ClothingStore',
-      name: 'New Sag Door Step Tailor',
-      telephone: '+91-7899966494',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: '42, 1st Cross Rd, near Newton public school, 7th Sector, HSR Layout',
-        addressLocality: 'Bengaluru',
-        addressRegion: 'Karnataka',
-        postalCode: '560068',
-        addressCountry: 'IN',
-      },
-    },
-    areaServed: {
-      '@type': 'City',
-      name: 'Bengaluru',
-    },
-  };
-
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
-      />
-      <main className="pt-24 bg-[#FAF9F6] text-[#0F172A]">
-      {/* Hero Section */}
-      <section className="relative min-h-[85vh] flex items-center py-16 overflow-hidden bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#FAF3E0] via-[#FAF9F6] to-[#FAF9F6]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            {/* Left Content */}
-            <div className="lg:col-span-7 space-y-8">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#B8860B]/10 border border-[#B8860B]/30 text-[#B8860B] text-xs font-bold uppercase tracking-widest">
-                <span>✨ Premier Gents Tailor &amp; Doorstep Services</span>
-              </div>
+      <JsonLd data={faqSchema(generalFaqs)} />
 
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight">
-                Master Gents Tailoring &amp; <span className="gradient-gold-text">Doorstep Alterations</span>
-              </h1>
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-paper pt-28 pb-16 sm:pt-36 lg:pt-44 lg:pb-24">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-48 -right-48 size-[40rem] rounded-full bg-sage/30 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-40 size-[28rem] rounded-full bg-copper-bright/20 blur-3xl" />
 
-              <p className="text-slate-600 text-lg max-w-2xl leading-relaxed">
-                From luxury bespoke suits and custom shirt tailoring to precision alterations, uniform tailoring, and embroidery. Serving <strong className="text-slate-900">1,000+ happy clients</strong>, <strong className="text-slate-900">10+ schools</strong>, and <strong className="text-slate-900">20+ hospitals</strong> across Bengaluru.
-              </p>
-
-              <div className="flex flex-wrap gap-4 pt-2">
-                <Link
-                  href="/contact"
-                  className="bg-gradient-to-r from-[#B8860B] to-[#D4AF37] text-white font-bold text-sm uppercase tracking-wider px-8 py-4 rounded shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-                >
-                  Book Doorstep Fitting
-                </Link>
-                <a
-                  href="https://wa.me/919480301670?text=Hello%20New%20Sag%20Door%20Step%20Tailor,%20I%20want%20to%20book%20a%20doorstep%20fitting%20appointment."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm uppercase tracking-wider px-6 py-4 rounded shadow transition-all flex items-center gap-2"
-                >
-                  💬 WhatsApp Us
-                </a>
-                <a
-                  href="tel:+919480301670"
-                  className="border border-[#B8860B]/40 text-[#B8860B] hover:bg-[#B8860B]/10 font-bold text-sm uppercase tracking-wider px-6 py-4 rounded transition-all flex items-center gap-2"
-                >
-                  📞 Call +91 94803 01670
-                </a>
-              </div>
-
-              {/* Hero Milestones & Stats */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-8 border-t border-slate-200">
-                <div>
-                  <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-[#B8860B]">1,000+</h3>
-                  <p className="text-xs text-slate-600 font-medium mt-1">Happy Clients</p>
-                </div>
-                <div>
-                  <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-[#B8860B]">10+</h3>
-                  <p className="text-xs text-slate-600 font-medium mt-1">Schools Served</p>
-                </div>
-                <div>
-                  <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-[#B8860B]">20+</h3>
-                  <p className="text-xs text-slate-600 font-medium mt-1">Hospitals</p>
-                </div>
-                <div>
-                  <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-[#B8860B]">5+</h3>
-                  <p className="text-xs text-slate-600 font-medium mt-1">Hotels Partnered</p>
-                </div>
-              </div>
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10">
+          <div className="space-y-7 lg:col-span-6">
+            <Eyebrow>Tailor in HSR Layout, Bengaluru</Eyebrow>
+            <h1 className="font-display text-[2.6rem] leading-[1.05] font-semibold tracking-tight text-balance text-forest sm:text-6xl lg:text-[4.2rem]">
+              Expert tailoring, <span className="text-copper-gradient">right at your home.</span>
+            </h1>
+            <p className="max-w-xl text-lg leading-relaxed text-muted">
+              Shirts, pants, suits, alterations and uniforms. We come to your home to take measurements, stitch your clothes,
+              and deliver them back to you.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/contact" className={btn.primary}>
+                <Icon name="calendar" /> Book a home visit
+              </Link>
+              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className={btn.whatsapp}>
+                <Icon name="whatsapp" /> WhatsApp us
+              </a>
             </div>
-
-            {/* Right Image */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative rounded-2xl overflow-hidden border border-[#B8860B]/30 shadow-xl">
-                <Image
-                  src="/images/hero.png"
-                  alt="Master Gents Tailor Suit by New Sag Door Step Tailor Bengaluru"
-                  width={600}
-                  height={540}
-                  priority
-                  className="w-full h-[520px] object-cover"
-                />
-              </div>
-
-              {/* Floating Badge */}
-              <div className="absolute -bottom-6 -left-6 glass-card p-5 rounded-xl border border-white shadow-xl hidden sm:flex items-center gap-4 max-w-xs">
-                <div className="w-12 h-12 rounded-full bg-[#B8860B]/15 border border-[#B8860B] flex items-center justify-center text-xl text-[#B8860B]">
-                  ✂️
-                </div>
-                <div>
-                  <h4 className="font-serif text-slate-900 font-bold text-sm">HSR Layout Studio</h4>
-                  <p className="text-xs text-slate-600">Doorstep visits across Bengaluru</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* Services Showcase Section */}
-      <section className="py-24 bg-white" id="services">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <span className="text-[#B8860B] text-xs font-bold uppercase tracking-widest">Complete Service Catalog</span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900">Gents Tailoring &amp; Alteration Services</h2>
-            <p className="text-slate-600 text-base">We provide end-to-end bespoke tailoring, precision alterations, bulk uniform crafting, and embroidery.</p>
+            <ul className="flex flex-col gap-2.5 pt-2 text-sm font-medium text-forest sm:flex-row sm:flex-wrap sm:gap-x-6">
+              {[`${site.yearsExperience}+ years experience`, 'Open Monday to Saturday', 'Free fitting changes for 30 days'].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <span className="grid size-5 place-items-center rounded-full bg-forest text-copper-bright">
+                    <Icon name="check" className="size-3.5" />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div className="bg-[#FAF9F6] border border-slate-200 p-8 rounded-xl hover:border-[#B8860B]/50 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-              <div className="w-14 h-14 rounded-lg bg-[#B8860B]/10 border border-[#B8860B]/20 flex items-center justify-center text-2xl text-[#B8860B] mb-6">
-                🤵
-              </div>
-              <h3 className="font-serif text-slate-900 text-xl font-bold mb-3">Suit Tailoring</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Custom 2-piece &amp; 3-piece bespoke suiting with floating canvas, premium shoulder drape, and personalized monograms.
-              </p>
+          <div className="relative lg:col-span-6">
+            <div className="relative ml-auto aspect-square w-full overflow-hidden rounded-[2rem] shadow-2xl shadow-forest/15 sm:w-[78%]">
+              <Art name="machine" tone="sage" label="Illustration of a sewing machine stitching fabric" />
             </div>
-
-            <div className="bg-[#FAF9F6] border border-slate-200 p-8 rounded-xl hover:border-[#B8860B]/50 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-              <div className="w-14 h-14 rounded-lg bg-[#B8860B]/10 border border-[#B8860B]/20 flex items-center justify-center text-2xl text-[#B8860B] mb-6">
-                👔
-              </div>
-              <h3 className="font-serif text-slate-900 text-xl font-bold mb-3">Shirt Tailoring</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Handcrafted executive and casual shirts tailored to your exact chest, neck, cuff, and sleeve length requirements.
-              </p>
+            <div className="absolute bottom-[-5%] left-0 hidden aspect-square w-[44%] sm:block overflow-hidden rounded-[1.5rem] border-[6px] border-paper shadow-xl sm:w-[40%]">
+              <Art name="doorstep" tone="peach" label="Illustration of a home door with a measuring tape" />
             </div>
-
-            <div className="bg-[#FAF9F6] border border-slate-200 p-8 rounded-xl hover:border-[#B8860B]/50 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-              <div className="w-14 h-14 rounded-lg bg-[#B8860B]/10 border border-[#B8860B]/20 flex items-center justify-center text-2xl text-[#B8860B] mb-6">
-                📐
-              </div>
-              <h3 className="font-serif text-slate-900 text-xl font-bold mb-3">Men&apos;s &amp; Trouser Alterations</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Waist adjustment, tapering, re-hemming, and precision restyling for trousers, jeans, coats, and jackets.
+            <div className="absolute top-8 left-0 hidden max-w-[15rem] sm:block rounded-2xl border border-sand bg-paper/95 p-4 shadow-xl backdrop-blur">
+              <p className="flex items-center gap-2 text-xs font-bold tracking-wider text-copper-deep uppercase">
+                <Icon name="home" className="size-4" /> Home visits
               </p>
-            </div>
-
-            <div className="bg-[#FAF9F6] border border-slate-200 p-8 rounded-xl hover:border-[#B8860B]/50 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-              <div className="w-14 h-14 rounded-lg bg-[#B8860B]/10 border border-[#B8860B]/20 flex items-center justify-center text-2xl text-[#B8860B] mb-6">
-                🏫
-              </div>
-              <h3 className="font-serif text-slate-900 text-xl font-bold mb-3">Uniform Tailoring</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Trusted bulk uniform tailoring for 10+ schools, 20+ hospitals (lab coats, scrubs), and 5+ hospitality hotels.
-              </p>
-            </div>
-
-            <div className="bg-[#FAF9F6] border border-slate-200 p-8 rounded-xl hover:border-[#B8860B]/50 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-              <div className="w-14 h-14 rounded-lg bg-[#B8860B]/10 border border-[#B8860B]/20 flex items-center justify-center text-2xl text-[#B8860B] mb-6">
-                👔
-              </div>
-              <h3 className="font-serif text-slate-900 text-xl font-bold mb-3">Shirt and Pant Stitching</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Custom stitching, fitting, and alteration for formal and casual shirts, trousers, and daily wear.
-              </p>
-            </div>
-
-            <div className="bg-[#FAF9F6] border border-slate-200 p-8 rounded-xl hover:border-[#B8860B]/50 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-              <div className="w-14 h-14 rounded-lg bg-[#B8860B]/10 border border-[#B8860B]/20 flex items-center justify-center text-2xl text-[#B8860B] mb-6">
-                👕
-              </div>
-              <h3 className="font-serif text-slate-900 text-xl font-bold mb-3">T-Shirt (All Purpose / Custom)</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Custom T-shirt stitching, polo fitting, and custom designs for individuals, corporate events, and teams.
-              </p>
+              <p className="mt-1.5 text-sm leading-snug text-forest">HSR Layout, Koramangala, BTM, Bellandur &amp; nearby</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Institutional Track Record */}
-      <section className="py-20 bg-[#F1F5F9] border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          <span className="text-[#B8860B] text-xs font-bold uppercase tracking-widest">Institutional Excellence</span>
-          <h2 className="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900">Trusted by Schools, Hospitals &amp; Hotels</h2>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
-              <h3 className="font-serif text-3xl font-extrabold text-[#B8860B]">1,000+</h3>
-              <p className="text-slate-900 font-semibold text-sm mt-2">Individual Clients</p>
-              <p className="text-slate-600 text-xs mt-1">Doorstep Tailoring</p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
-              <h3 className="font-serif text-3xl font-extrabold text-[#B8860B]">10+</h3>
-              <p className="text-slate-900 font-semibold text-sm mt-2">Educational Schools</p>
-              <p className="text-slate-600 text-xs mt-1">Student Uniform Contracts</p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
-              <h3 className="font-serif text-3xl font-extrabold text-[#B8860B]">20+</h3>
-              <p className="text-slate-900 font-semibold text-sm mt-2">Hospitals &amp; Clinics</p>
-              <p className="text-slate-600 text-xs mt-1">Medical Uniforms &amp; Scrubs</p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
-              <h3 className="font-serif text-3xl font-extrabold text-[#B8860B]">5+</h3>
-              <p className="text-slate-900 font-semibold text-sm mt-2">Hotels &amp; Resorts</p>
-              <p className="text-slate-600 text-xs mt-1">Staff Attire &amp; Drapery</p>
-            </div>
-          </div>
+      {/* Service ticker */}
+      <div className="overflow-hidden bg-forest py-4 text-ivory" aria-hidden="true">
+        <div className="animate-marquee flex w-max gap-10 font-display text-lg whitespace-nowrap italic sm:text-xl">
+          {[...services, ...services].map((s, i) => (
+            <span key={i} className="flex items-center gap-10">
+              {s.name}
+              <span className="text-copper-bright not-italic">✦</span>
+            </span>
+          ))}
         </div>
-      </section>
+      </div>
 
-      {/* Doorstep Fitting Process Stepper */}
-      <section className="py-24 bg-[#FAF9F6]" id="doorstep">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            
-            <div>
-              <div className="space-y-4 mb-10">
-                <span className="text-[#B8860B] text-xs font-bold uppercase tracking-widest">Doorstep Convenience</span>
-                <h2 className="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900">How Our Doorstep Tailoring Works</h2>
-                <p className="text-slate-600 text-base">Get measurements, alterations, or custom stitching without leaving your home in Bengaluru.</p>
-              </div>
-
-              <div className="space-y-6">
-                <div className="flex gap-5">
-                  <div className="w-12 h-12 rounded-full bg-[#B8860B]/10 border border-[#B8860B] text-[#B8860B] font-serif font-bold text-lg flex items-center justify-center flex-shrink-0">
-                    01
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-slate-900 text-lg font-bold">Book Online or Call 078999 66494</h4>
-                    <p className="text-slate-600 text-sm mt-1">Schedule your requested tailoring or alteration service with your address.</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-5">
-                  <div className="w-12 h-12 rounded-full bg-[#B8860B]/10 border border-[#B8860B] text-[#B8860B] font-serif font-bold text-lg flex items-center justify-center flex-shrink-0">
-                    02
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-slate-900 text-lg font-bold">Doorstep Pickup &amp; Measurement</h4>
-                    <p className="text-slate-600 text-sm mt-1">Our master tailor visits to record measurements or pick up garments for alteration.</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-5">
-                  <div className="w-12 h-12 rounded-full bg-[#B8860B]/10 border border-[#B8860B] text-[#B8860B] font-serif font-bold text-lg flex items-center justify-center flex-shrink-0">
-                    03
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-slate-900 text-lg font-bold">Studio Crafting &amp; Stitching</h4>
-                    <p className="text-slate-600 text-sm mt-1">Garments are meticulously tailored, stitched, or restyled by experienced craftsmen.</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-5">
-                  <div className="w-12 h-12 rounded-full bg-[#B8860B]/10 border border-[#B8860B] text-[#B8860B] font-serif font-bold text-lg flex items-center justify-center flex-shrink-0">
-                    04
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-slate-900 text-lg font-bold">Doorstep Delivery &amp; Trial</h4>
-                    <p className="text-slate-600 text-sm mt-1">We deliver the completed garments back to your doorstep with our 100% Fit Guarantee.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div className="relative rounded-2xl overflow-hidden border border-[#B8860B]/30 shadow-xl">
-                <Image
-                  src="/images/doorstep.png"
-                  alt="Doorstep Tailoring Measurement by New Sag Door Step Tailor"
-                  width={600}
-                  height={540}
-                  className="w-full h-[520px] object-cover"
-                />
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Accordion Section */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <span className="text-[#B8860B] text-xs font-bold uppercase tracking-widest">Questions &amp; Answers</span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900">Frequently Asked Questions</h2>
-            <p className="text-slate-600 text-base">Everything you need to know about our tailoring, alteration, and doorstep services.</p>
-          </div>
-
-          <FaqAccordion />
-        </div>
-      </section>
-
-      {/* Call to Action Section */}
-      <section className="py-20 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-[#FAF3E0] via-[#FAF9F6] to-[#FAF9F6] text-center border-t border-slate-200">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <h2 className="font-serif text-3xl sm:text-4xl font-extrabold text-slate-900">
-            Need Expert Tailoring or Doorstep Alterations?
-          </h2>
-          <p className="text-slate-600 text-base max-w-xl mx-auto">
-            Contact New Sag Door Step Tailor in HSR Layout, Bengaluru today. Call <strong className="text-slate-900">+91 94803 01670</strong> or message us on WhatsApp.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Link
-              href="/contact"
-              className="bg-gradient-to-r from-[#B8860B] to-[#D4AF37] text-white font-bold text-sm uppercase tracking-wider px-8 py-4 rounded shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-            >
-              Book Doorstep Appointment
+      {/* Services */}
+      <section className="py-20 sm:py-28" id="services">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <SectionHeading
+              eyebrow="Our services"
+              title="What we stitch for you"
+              lead="From a small alteration to a wedding suit or uniforms for a whole school."
+            />
+            <Link href="/services" className={`${btn.outline} self-start md:self-auto`}>
+              All services <Icon name="arrow" className="size-4" />
             </Link>
-            <a
-              href="https://wa.me/919480301670?text=Hello%20New%20Sag%20Door%20Step%20Tailor,%20I%20want%20to%20book%20a%20doorstep%20fitting%20appointment."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm uppercase tracking-wider px-8 py-4 rounded shadow transition-all flex items-center gap-2"
-            >
-              💬 WhatsApp Us
-            </a>
-            <a
-              href="tel:+919480301670"
-              className="border border-[#B8860B]/40 text-[#B8860B] hover:bg-[#B8860B]/10 font-bold text-sm uppercase tracking-wider px-8 py-4 rounded transition-all"
-            >
-              Call +91 94803 01670
-            </a>
+          </div>
+
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {services.map((s, i) => (
+              <Link
+                key={s.slug}
+                href={serviceHref(s)}
+                className="group flex flex-col overflow-hidden rounded-3xl border border-sand bg-paper transition hover:-translate-y-1 hover:border-copper/50 hover:shadow-xl hover:shadow-forest/5"
+              >
+                <div className="relative h-48 overflow-hidden">
+                  <Art
+                    name={s.art}
+                    tone={(['sand', 'sage', 'peach'] as const)[i % 3]}
+                    label={`${s.name} illustration`}
+                    className="transition duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-7">
+                  <h3 className="font-display text-xl font-semibold text-forest">{s.name}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{s.short}</p>
+                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-copper-deep">
+                    Know more <Icon name="arrow" className="size-4 transition group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
-    </main>
-  </>
+
+      {/* How it works */}
+      <section className="bg-weave py-20 text-ivory sm:py-28" id="doorstep">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading
+            light
+            center
+            eyebrow="How it works"
+            title="No need to visit the shop. We come to you."
+            lead="Four simple steps — from booking to delivery."
+          />
+          <ol className="relative mt-16 grid gap-10 md:grid-cols-4 md:gap-6">
+            <span aria-hidden="true" className="stitch absolute top-7 right-[12%] left-[12%] hidden text-copper-bright/50 md:block" />
+            {steps.map((step, i) => (
+              <li key={step.title} className="relative text-center">
+                <span className="relative mx-auto grid size-14 place-items-center rounded-full bg-copper-bright text-forest ring-8 ring-forest">
+                  <Icon name={step.icon} className="size-6" />
+                </span>
+                <p className="mt-5 text-xs font-bold tracking-[0.2em] text-copper-bright uppercase">Step {i + 1}</p>
+                <h3 className="mt-2 font-display text-xl font-semibold text-ivory">{step.title}</h3>
+                <p className="mx-auto mt-2 max-w-60 text-sm leading-relaxed text-ivory/70">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-14 text-center">
+            <Link href="/contact" className={btn.gold}>
+              Book a home visit <Icon name="arrow" className="size-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Story */}
+      <section className="py-20 sm:py-28">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-20">
+          <div className="relative order-2 lg:order-1">
+            <div className="relative mx-auto aspect-square max-w-md overflow-hidden rounded-[2rem] shadow-2xl shadow-forest/15">
+              <Art name="tools" tone="peach" label="Illustration of thread spools, scissors, pincushion and measuring tape" />
+            </div>
+            <div className="absolute -right-2 bottom-8 rounded-2xl bg-forest px-6 py-5 text-ivory shadow-xl sm:right-6">
+              <p className="font-display text-4xl font-semibold text-copper-bright">{site.yearsExperience}+</p>
+              <p className="text-xs tracking-wider text-ivory/75 uppercase">years of tailoring</p>
+            </div>
+          </div>
+          <div className="order-1 space-y-6 lg:order-2">
+            <SectionHeading
+              eyebrow="Our story"
+              title={`${site.yearsExperience}+ years of tailoring, now at your doorstep`}
+              lead={`We are a family-run tailoring shop in HSR Layout. For more than ${site.yearsExperience} years, we have stitched clothes for families, schools, hospitals and hotels in Bengaluru.`}
+            />
+            <p className="border-l-2 border-copper pl-5 font-display text-xl leading-snug text-forest italic sm:text-2xl">
+              We take care with every stitch, so your clothes fit well and last long.
+            </p>
+            <Link href="/about" className={btn.outline}>
+              Read our story <Icon name="arrow" className="size-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Why us */}
+      <section className="border-y border-sand bg-paper py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading center eyebrow="Why choose us" title="Why customers trust us" />
+          <div className="mt-14 grid gap-px overflow-hidden rounded-3xl border border-sand bg-sand sm:grid-cols-2 lg:grid-cols-3">
+            {reasons.map((r) => (
+              <div key={r.title} className="bg-paper p-8">
+                <span className="grid size-12 place-items-center rounded-2xl bg-sage/35 text-forest">
+                  <Icon name={r.icon} className="size-6" />
+                </span>
+                <h3 className="mt-5 font-display text-xl font-semibold text-forest">{r.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{r.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Uniforms */}
+      <section className="py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid overflow-hidden rounded-[2rem] border border-sand bg-paper lg:grid-cols-2">
+            <div className="space-y-6 p-8 sm:p-12 lg:p-16">
+              <SectionHeading
+                eyebrow="Bulk orders"
+                title="Uniforms for schools, hospitals & hotels"
+                lead="We stitch uniforms in bulk. We come to your school or office to take everyone's measurements, and deliver on time."
+              />
+              <ul className="grid gap-3 text-sm text-forest sm:grid-cols-2">
+                {['School uniforms & blazers', 'Doctor coats & scrubs', 'Hotel & chef uniforms', 'Office staff uniforms'].map((t) => (
+                  <li key={t} className="flex items-center gap-2">
+                    <Icon name="check" className="size-4 text-copper" /> {t}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/uniforms" className={btn.primary}>
+                See uniform services <Icon name="arrow" className="size-4" />
+              </Link>
+            </div>
+            <div className="grid min-h-80 grid-cols-2">
+              <div className="relative">
+                <Art name="blazer" tone="sage" label="Illustration of a school blazer with crest" />
+              </div>
+              <div className="relative">
+                <Art name="coat" tone="peach" label="Illustration of a doctor's coat with stethoscope" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Areas */}
+      <section className="pb-20 sm:pb-28">
+        <div className="mx-auto max-w-5xl px-5 text-center sm:px-8">
+          <SectionHeading
+            center
+            eyebrow="Areas we cover"
+            title="We visit homes in these areas"
+            lead={<>Our shop is in HSR Layout. Live somewhere else in Bengaluru? <a href={`tel:${site.phone.tel}`} className="font-semibold text-copper-deep underline underline-offset-4">Call us</a> and we will try to come.</>}
+          />
+          <ul className="mt-10 flex flex-wrap justify-center gap-2.5">
+            {site.areas.map((a) => (
+              <li key={a} className="flex items-center gap-1.5 rounded-full border border-sand bg-paper px-4 py-2 text-sm font-medium text-forest">
+                <Icon name="pin" className="size-3.5 text-copper" /> {a}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="border-t border-sand bg-paper py-20 sm:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionHeading
+              eyebrow="Questions"
+              title="Common questions"
+              lead={<>Have another question? WhatsApp us on {site.whatsapp.display}.</>}
+            />
+          </div>
+          <div className="lg:col-span-8">
+            <FaqAccordion items={generalFaqs} />
+          </div>
+        </div>
+      </section>
+
+      <CtaBand />
+    </>
   );
 }
