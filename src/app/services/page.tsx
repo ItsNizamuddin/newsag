@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import { CtaBand, PageHero } from '@/components/ui';
-import { services, serviceHref } from '@/lib/services';
+import { priceLabel, services, serviceHref } from '@/lib/services';
 import { breadcrumbSchema } from '@/lib/schema';
 import { site } from '@/lib/site';
 
@@ -62,6 +62,12 @@ export default function ServicesPage() {
               <div className="flex flex-col p-7 sm:col-span-3">
                 <h2 className="font-display text-2xl font-semibold text-forest">{s.name}</h2>
                 <p className="mt-3 flex-1 leading-relaxed text-muted">{s.short}</p>
+                {s.startingPrice && (
+                  <p className="mt-4 font-semibold text-forest">
+                    {priceLabel(s.startingPrice)}
+                    <span className="mt-0.5 block text-xs font-normal text-muted">{s.startingPrice.note}</span>
+                  </p>
+                )}
                 <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-copper-deep">
                   Know more <Icon name="arrow" className="size-4 transition group-hover:translate-x-1" />
                 </span>

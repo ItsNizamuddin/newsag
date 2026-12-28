@@ -7,7 +7,7 @@ import FaqAccordion from '@/components/FaqAccordion';
 import Icon from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import { CtaBand, PageHero, btn } from '@/components/ui';
-import { getService, servicePages, services, serviceHref } from '@/lib/services';
+import { getService, priceLabel, servicePages, services, serviceHref } from '@/lib/services';
 import { breadcrumbSchema, faqSchema, serviceSchema } from '@/lib/schema';
 import { site, whatsappLink } from '@/lib/site';
 
@@ -41,7 +41,7 @@ export default async function ServicePage({ params }: Props) {
     <>
       <JsonLd
         data={[
-          serviceSchema({ name: service.name, description: service.metaDescription, path }),
+          serviceSchema({ name: service.name, description: service.metaDescription, path, startingPrice: service.startingPrice }),
           breadcrumbSchema([
             { name: 'Services', path: '/services' },
             { name: service.name, path },
@@ -55,6 +55,12 @@ export default async function ServicePage({ params }: Props) {
         lead={service.short}
         crumbs={[{ name: 'Services', href: '/services' }, { name: service.name }]}
       >
+        {service.startingPrice && (
+          <div>
+            <p className="font-display text-xl font-semibold text-copper-deep">{priceLabel(service.startingPrice)}</p>
+            <p className="mt-1 text-sm text-muted">{service.startingPrice.note}</p>
+          </div>
+        )}
         <div className="flex flex-col gap-3 pt-2 sm:flex-row">
           <a href="#book" className={btn.primary}>
             <Icon name="calendar" /> Book this service

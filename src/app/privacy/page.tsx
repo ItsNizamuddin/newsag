@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import JsonLd from '@/components/JsonLd';
 import { PageHero } from '@/components/ui';
 import { breadcrumbSchema } from '@/lib/schema';
+import { site } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -63,7 +64,7 @@ export default function PrivacyPage() {
             <div>
               <h2 className="font-display text-copper-deep text-2xl font-bold mb-3">5. Your Data Rights</h2>
               <p>
-                You have the right to request access to your stored measurement profile, request updates, or ask for the deletion of your personal contact records at any time by emailing <a href="mailto:privacy@newsagdoortailors.com" className="text-copper-deep font-bold underline">privacy@newsagdoortailors.com</a>.
+                You have the right to request access to your stored measurement profile, request updates, or ask for the deletion of your personal contact records at any time by emailing <a href={`mailto:${site.email}`} className="text-copper-deep font-bold underline">{site.email}</a>.
               </p>
             </div>
 
