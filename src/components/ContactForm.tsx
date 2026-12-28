@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import Icon from './Icon';
 import { serviceOptions } from '@/lib/services';
+import { dateError, emailError, phoneError, todayInIndia } from '@/lib/booking';
 import { site, whatsappLink } from '@/lib/site';
 
 const timeSlots = [
@@ -16,12 +17,6 @@ const timeSlots = [
 const field =
   'w-full rounded-xl border border-sand bg-ivory/60 px-4 py-3.5 text-[0.95rem] text-forest transition placeholder:text-muted/60 focus:border-copper focus:bg-paper focus:ring-2 focus:ring-copper/20 focus:outline-none';
 const label = 'mb-2 block text-xs font-bold tracking-wider text-forest/80 uppercase';
-
-// Local date (not UTC) so the minimum date is correct in IST.
-function todayLocal() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
 
 export default function ContactForm({
   defaultService = '',
@@ -45,6 +40,8 @@ export default function ContactForm({
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState<{ name: string; phone: string; service: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // True when sending failed (not a typing mistake): offer WhatsApp with the details filled in.
+  const [sendFailed, setSendFailed] = useState(false);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -53,9 +50,15 @@ export default function ContactForm({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSendFailed(false);
 
-    if (!formData.name || !formData.email || !formData.phone || !formData.service) {
+    if (!formData.name || !formData.phone || !formData.service) {
       setError('Please fill in all required fields marked with *.');
+      return;
+    }
+    const invalid = phoneError(formData.phone) ?? emailError(formData.email.trim()) ?? dateError(formData.preferred_date);
+    if (invalid) {
+      setError(invalid);
       return;
     }
 
@@ -73,16 +76,30 @@ export default function ContactForm({
         setSubmitted(summary);
         setFormData(empty);
       } else {
+        setSendFailed(res.status !== 400);
         setError(data.message || `Could not send your request. Please call us on ${site.phone.display}.`);
       }
     } catch (err) {
-      // Network failure: keep the confirmation experience (the lead may still have been saved server-side).
       console.error('Contact form submission error:', err);
-      setSubmitted(summary);
+      setSendFailed(true);
+      setError(`We could not confirm your request was sent. Check your internet and try again, or send it on WhatsApp. You can also call ${site.phone.display}.`);
     } finally {
       setLoading(false);
     }
   };
+
+  const whatsappDetails = [
+    'Hello, I would like to book a tailoring appointment.',
+    `Name: ${formData.name}`,
+    `Phone: ${formData.phone}`,
+    `Service: ${formData.service}`,
+    formData.preferred_date && `Date: ${formData.preferred_date}`,
+    formData.preferred_time && `Time: ${formData.preferred_time}`,
+    formData.address && `Address: ${formData.address}`,
+    formData.message && `Notes: ${formData.message}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   if (submitted) {
     return (
@@ -126,12 +143,6 @@ export default function ContactForm({
         </a>
       </p>
 
-      {error && (
-        <div role="alert" className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-          {error}
-        </div>
-      )}
-
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
         {/* Honeypot: hidden from people, filled by bots */}
         <input
@@ -158,8 +169,8 @@ export default function ContactForm({
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="cf-email" className={label}>Email *</label>
-            <input id="cf-email" type="email" name="email" required autoComplete="email" maxLength={150} value={formData.email} onChange={handleChange} placeholder="you@example.com" className={field} />
+            <label htmlFor="cf-email" className={label}>Email (optional)</label>
+            <input id="cf-email" type="email" name="email" autoComplete="email" maxLength={150} value={formData.email} onChange={handleChange} placeholder="you@example.com" className={field} />
           </div>
           <div>
             <label htmlFor="cf-service" className={label}>Service *</label>
@@ -179,7 +190,7 @@ export default function ContactForm({
               id="cf-date"
               type="date"
               name="preferred_date"
-              min={todayLocal()}
+              min={todayInIndia()}
               value={formData.preferred_date}
               onChange={handleChange}
               onClick={(e) => {
@@ -191,6 +202,7 @@ export default function ContactForm({
               }}
               className={`${field} cursor-pointer`}
             />
+            <p className="mt-1.5 text-xs text-muted">Open {site.hours.label}</p>
           </div>
           <div>
             <label htmlFor="cf-time" className={label}>Preferred time</label>
@@ -212,6 +224,23 @@ export default function ContactForm({
           <label htmlFor="cf-message" className={label}>Anything else?</label>
           <textarea id="cf-message" name="message" rows={3} maxLength={2000} value={formData.message} onChange={handleChange} placeholder="Alterations needed, event date, bulk quantity, fabric details…" className={field} />
         </div>
+
+        {/* Next to the button, so it is visible on phones after tapping submit */}
+        {error && (
+          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            {error}
+            {sendFailed && (
+              <a
+                href={whatsappLink(whatsappDetails)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 flex w-fit items-center gap-2 rounded-full bg-[#1f9d55] px-5 py-2.5 font-semibold text-white"
+              >
+                <Icon name="whatsapp" /> Send on WhatsApp
+              </a>
+            )}
+          </div>
+        )}
 
         <button
           type="submit"

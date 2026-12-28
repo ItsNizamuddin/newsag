@@ -17,7 +17,12 @@ export type Service = {
   includes: string[];
   goodFor: string[];
   faqs: Faq[];
+  /** Starting price in rupees. Only set prices confirmed by the owner. */
+  startingPrice?: { item: string; amount: number; note: string };
 };
+
+/** e.g. "Shirt stitching from ₹699" */
+export const priceLabel = (p: { item: string; amount: number }) => `${p.item} from ₹${p.amount.toLocaleString('en-IN')}`;
 
 export const services: Service[] = [
   {
@@ -44,7 +49,7 @@ export const services: Service[] = [
     faqs: [
       {
         question: 'Is there an extra charge for a home visit?',
-        answer: 'Call us with your area and order. We will tell you upfront whether a visit charge applies before we book the appointment.',
+        answer: 'The home visit is not included in our stitching price. Call us with your area and order, and we will tell you the visit charge before we book the appointment.',
       },
       {
         question: 'Do you keep my measurements?',
@@ -56,11 +61,12 @@ export const services: Service[] = [
     slug: 'shirt-trouser-stitching',
     art: 'shirt',
     name: 'Shirt & Trouser Stitching',
+    startingPrice: { item: 'Shirt stitching', amount: 699, note: 'Stitching only. Fabric and home visit are extra.' },
     short: 'Office shirts, casual shirts and trousers stitched to your exact measurements.',
     icon: 'shirt',
     metaTitle: 'Shirt & Pant Stitching in HSR Layout, Bengaluru',
     metaDescription:
-      'Custom shirt and trouser stitching in HSR Layout, Bengaluru. Formal and casual shirts, pleated or flat-front pants, your fabric or ours. Doorstep measurement available.',
+      'Shirt stitching from ₹699 in Bengaluru. Formal and casual shirts and trousers made to your measurements in HSR Layout. Doorstep measurement available.',
     intro: [
       'Ready-made shirts rarely fit everywhere at once — if the shoulders fit, the sleeves are long; if the waist fits, the seat is tight. A stitched shirt or pair of trousers is cut for your body, so it fits from the first wear.',
       'Bring your own fabric or tell us what you need. We advise how much material to buy, the collar and cuff style that suits you, and the right fit for office or casual wear.',
@@ -74,6 +80,10 @@ export const services: Service[] = [
     ],
     goodFor: ['Office wear', 'Hard-to-fit sizes', 'Festive shirts', 'Matching family sets'],
     faqs: [
+      {
+        question: 'How much does shirt stitching cost?',
+        answer: 'Shirt stitching starts from ₹699 within Bengaluru. This is for stitching only. Fabric and home visit are not included. Call or WhatsApp us with what you need and we will confirm the price before we start.',
+      },
       {
         question: 'How much fabric do I need for a shirt and trousers?',
         answer: 'It depends on your size and the fabric width. Share your measurements or book a visit and we will tell you the exact length before you buy.',

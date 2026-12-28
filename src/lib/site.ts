@@ -28,7 +28,9 @@ export const site = {
   email: 'newsagtailor@gmail.com',
   address,
   fullAddress,
-  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${NAME} ${fullAddress}`)}`,
+  // The shop's own Google Business listing.
+  mapsUrl: 'https://www.google.com/maps?cid=5420635517856001061',
+  geo: { latitude: 12.9067696, longitude: 77.6356287 },
   mapsEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(fullAddress)}&output=embed`,
   hours: {
     days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],

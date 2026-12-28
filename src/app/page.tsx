@@ -6,7 +6,7 @@ import Icon, { type IconName } from '@/components/Icon';
 import JsonLd from '@/components/JsonLd';
 import { CtaBand, Eyebrow, SectionHeading, btn } from '@/components/ui';
 import { generalFaqs, site, whatsappLink } from '@/lib/site';
-import { services, serviceHref } from '@/lib/services';
+import { priceLabel, services, serviceHref } from '@/lib/services';
 import { faqSchema } from '@/lib/schema';
 
 export const metadata: Metadata = {
@@ -130,6 +130,12 @@ export default function Home() {
                 <div className="flex flex-1 flex-col p-7">
                   <h3 className="font-display text-xl font-semibold text-forest">{s.name}</h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{s.short}</p>
+                  {s.startingPrice && (
+                  <p className="mt-3 text-sm font-semibold text-forest">
+                    {priceLabel(s.startingPrice)}
+                    <span className="mt-0.5 block text-xs font-normal text-muted">{s.startingPrice.note}</span>
+                  </p>
+                )}
                   <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-copper-deep">
                     Know more <Icon name="arrow" className="size-4 transition group-hover:translate-x-1" />
                   </span>

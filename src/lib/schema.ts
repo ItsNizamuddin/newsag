@@ -24,6 +24,7 @@ export function localBusinessSchema() {
       addressCountry: site.address.country,
     },
     hasMap: site.mapsUrl,
+    geo: { '@type': 'GeoCoordinates', ...site.geo },
     areaServed: site.areas.map((name) => ({ '@type': 'Place', name: `${name}, Bengaluru` })),
     openingHoursSpecification: [
       {
@@ -65,7 +66,12 @@ export function faqSchema(faqs: Faq[]) {
   };
 }
 
-export function serviceSchema(s: { name: string; description: string; path: string }) {
+export function serviceSchema(s: {
+  name: string;
+  description: string;
+  path: string;
+  startingPrice?: { item: string; amount: number; note: string };
+}) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -75,5 +81,13 @@ export function serviceSchema(s: { name: string; description: string; path: stri
     url: `${site.url}${s.path}`,
     provider: { '@id': businessId },
     areaServed: { '@type': 'City', name: 'Bengaluru' },
+    ...(s.startingPrice && {
+      offers: {
+        '@type': 'Offer',
+        name: s.startingPrice.item,
+        description: s.startingPrice.note,
+        priceSpecification: { '@type': 'PriceSpecification', minPrice: s.startingPrice.amount, priceCurrency: 'INR' },
+      },
+    }),
   };
 }
